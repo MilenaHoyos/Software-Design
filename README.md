@@ -25,9 +25,9 @@ Proyecto académico en grupo para la materia **Diseño de Software**. Es una pla
 ## Estructura
 
 ```
-database/   Respaldo de la base de datos PostgreSQL (con datos de prueba)
+database/   Estructura de la base de datos PostgreSQL, migración y datos de prueba
 n8n/        Flujos de n8n exportados en JSON
-pagina/     Servidor Node.js y la página web (carpeta public/)
+pagina/     Servidor Node.js, página web (public/) y pruebas (pruebas/)
 ```
 
 ### Flujos de n8n
@@ -44,16 +44,21 @@ pagina/     Servidor Node.js y la página web (carpeta public/)
 
 ## Cómo ejecutarlo
 
-1. Restaurar la base de datos en PostgreSQL:
+1. Crear la base de datos en PostgreSQL y cargar los datos de prueba:
    ```bash
    psql -U postgres -d soporte_tecnico -f database/soporte_tecnico.sql
+   psql -U postgres -d soporte_tecnico -f database/datos_prueba.sql
    ```
-2. Importar los flujos de la carpeta `n8n/` en n8n y configurar la conexión a PostgreSQL.
+   Antes de cargar `datos_prueba.sql`, cambia el buzón de correo de pruebas en la línea marcada con `>>>`. Las cuentas de prueba usan la contraseña `Prueba2026*`.
+2. Importar los flujos de la carpeta `n8n/` en n8n, configurar la conexión a PostgreSQL y Gmail, y cambiar `admin@ejemplo.com` por el correo del administrador.
 3. Iniciar la página:
    ```bash
    cd pagina
    npm install
    npm start
    ```
-
-La base de datos incluye solo datos de prueba (técnicos, zonas y base de conocimiento). Los usuarios de demostración usan la contraseña `Demo1234*`.
+4. Pruebas:
+   ```bash
+   npm run prueba-patrones     # patrones Singleton, Observer y Factory
+   npm run prueba-rendimiento  # tiempos de respuesta (con server.js y n8n encendidos)
+   ```

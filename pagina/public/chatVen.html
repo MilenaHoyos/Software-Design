@@ -19,7 +19,7 @@
                         <img width="30" height="30" src="Iconos/HomeNegro.png" alt="Inicio" class="custom-icon">
                         Inicio
                     </a>
-                    <a href="VenSolicitud.html" class="nav-link active" data-nav="soporte">
+                    <a href="chatVen.html?nuevo=1" class="nav-link active" data-nav="soporte">
                         <img width="30" height="30" src="Iconos/soporte blanco.png" alt="Soporte" class="custom-icon">
                         Soporte
                     </a>
@@ -54,7 +54,7 @@
                     <span id="chat-ticket-estado"></span>
                     <span id="chat-ticket-prioridad"></span>
                     <span id="chat-intentos"></span>
-                    <button type="button" class="enlace-tecnico" id="btn-pedir-tecnico">Prefiero hablar con un técnico</button>
+                    <a href="chatVen.html?nuevo=1" class="enlace-tecnico" id="btn-nuevo-chat" hidden>+ Nueva consulta</a>
                 </div>
 
                 <!-- Vista de Bienvenida Centrada (Visible al entrar) -->
@@ -69,7 +69,7 @@
                 <!-- Barra de entrada de chat interactiva -->
                 <div class="chat-input-container">
                     <div class="chat-input-area">
-                        <input type="text" id="chat-input" placeholder="Escribe tu respuesta o describe el problema...." autocomplete="off">
+                        <input type="text" id="chat-input" aria-label="Mensaje para el asistente" placeholder="Escribe tu mensaje..." autocomplete="off">
                         <button type="button" id="send-btn" class="send-icon-btn">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                         </button>
@@ -83,27 +83,17 @@
             <!-- Formulario de Escalamiento Humano -->
             <div id="escalation-form-container" style="display: none; max-width: 680px; width: 100%; margin: 20px auto 0 auto; padding: 20px; background: #ffffff; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: var(--shadow);">
                 <h3 style="margin-top: 0; color: var(--text-color);">⚠️ Escalar caso a Soporte Humano</h3>
-                <p style="font-size: 14px; color: var(--text-muted);">Indícanos dónde y cómo contactarte para asignarte un técnico. Si el caso requiere visita, buscaremos el primer horario disponible en tu zona.</p>
+                <p style="font-size: 14px; color: var(--text-muted);">Indícanos dónde y cómo contactarte para asignarte un técnico. Con tu dirección identificamos automáticamente tu zona y buscamos el primer horario disponible.</p>
                 
                 <form id="human-escalation-form">
                     <p id="esc-aviso" class="aviso" hidden></p>
                     <div style="margin-bottom: 16px;">
-                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text-color);">Teléfono de contacto (Opcional):</label>
+                        <label for="esc-phone" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text-color);">Teléfono de contacto (Opcional):</label>
                         <input type="tel" id="esc-phone" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font: inherit; background: var(--field-bg);">
                     </div>
-                    <div style="margin-bottom: 12px;">
-                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text-color);">Dirección exacta de visita:</label>
-                        <input type="text" id="esc-direccion" required placeholder="Ej: Calle 100 # 15-20" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font: inherit; background: var(--field-bg);">
-                    </div>
                     <div style="margin-bottom: 16px;">
-                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text-color);">Cuadrante (Zona de Bogotá):</label>
-                        <select id="esc-cuadrante" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font: inherit; background: var(--field-bg);">
-                            <option value="">No sé / deducir de la dirección</option>
-                            <option value="Norte">Norte</option>
-                            <option value="Sur">Sur</option>
-                            <option value="Oriente">Oriente</option>
-                            <option value="Occidente">Occidente</option>
-                        </select>
+                        <label for="esc-direccion" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text-color);">Dirección exacta de visita (incluye el barrio si lo sabes):</label>
+                        <input type="text" id="esc-direccion" required placeholder="Ej: Calle 100 # 15-20, barrio Chicó" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font: inherit; background: var(--field-bg);">
                     </div>
                     <button type="submit" id="esc-enviar" style="width: 100%; padding: 12px; background: var(--accent-color); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 160ms ease;">Enviar a Soporte Humano</button>
                 </form>

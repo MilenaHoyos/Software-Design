@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Ajusta aquí los tiempos de las tareas automáticas.\nreturn [{ json: {\n  horas_confirmacion: 72,      // cierre automático si el cliente no responde la encuesta\n  dias_inactividad: 7,         // cancela diagnósticos abandonados por el cliente\n  admin_email: 'milenahoyossss@gmail.com',\n  frontend_url: 'http://localhost:3000',\n} }];\n"
+        "jsCode": "// Ajusta aquí los tiempos de las tareas automáticas.\nreturn [{ json: {\n  horas_confirmacion: 72,      // cierre automático si el cliente no responde la encuesta\n  dias_inactividad: 7,         // cierra (estado Cerrado) diagnósticos abandonados por el cliente\n  admin_email: 'admin@ejemplo.com',\n  frontend_url: 'http://localhost:3000',\n} }];\n"
       },
       "name": "Configuración",
       "type": "n8n-nodes-base.code",
@@ -122,12 +122,12 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH cand AS (\n  SELECT t.id, t.estado FROM public.tickets_soporte t\n   WHERE t.estado IN ('Pendiente', 'En diagnóstico', 'Escalamiento pendiente')\n     AND GREATEST(t.actualizado_en, t.fecha_creacion,\n                  COALESCE((SELECT max(h.fecha_mensaje) FROM public.historial_chat h WHERE h.ticket_id = t.id), t.fecha_creacion))\n         < now() - make_interval(days => $1)\n   FOR UPDATE SKIP LOCKED\n), upd AS (\n  UPDATE public.tickets_soporte t SET estado = 'Cancelado', fecha_cierre = now()\n    FROM cand WHERE t.id = cand.id\n  RETURNING t.id AS ticket_id, t.nombre_completo, t.correo\n), audit AS (\n  INSERT INTO public.auditoria_tickets (ticket_id, actor, accion, estado_anterior, estado_nuevo, detalle)\n  SELECT u.ticket_id, 'sistema', 'cierre_por_inactividad', c.estado, 'Cancelado',\n         jsonb_build_object('motivo', 'Sin actividad del cliente en ' || $1 || ' días')\n    FROM upd u JOIN cand c ON c.id = u.ticket_id\n)\nSELECT upd.*, $1::int AS dias, $2::text AS frontend_url FROM upd;",
+        "query": "WITH cand AS (\n  SELECT t.id, t.estado FROM public.tickets_soporte t\n   WHERE t.estado IN ('Pendiente', 'En diagnóstico', 'Escalamiento pendiente')\n     AND GREATEST(t.actualizado_en, t.fecha_creacion,\n                  COALESCE((SELECT max(h.fecha_mensaje) FROM public.historial_chat h WHERE h.ticket_id = t.id), t.fecha_creacion))\n         < now() - make_interval(days => $1)\n   FOR UPDATE SKIP LOCKED\n), upd AS (\n  UPDATE public.tickets_soporte t SET estado = 'Cerrado', fecha_cierre = now()\n    FROM cand WHERE t.id = cand.id\n  RETURNING t.id AS ticket_id, t.nombre_completo, t.correo\n), audit AS (\n  INSERT INTO public.auditoria_tickets (ticket_id, actor, accion, estado_anterior, estado_nuevo, detalle)\n  SELECT u.ticket_id, 'sistema', 'cierre_por_inactividad', c.estado, 'Cerrado',\n         jsonb_build_object('tipo_cierre', 'inactividad', 'motivo', 'Sin actividad del cliente en ' || $1 || ' días')\n    FROM upd u JOIN cand c ON c.id = u.ticket_id\n)\nSELECT upd.*, $1::int AS dias, $2::text AS frontend_url FROM upd;",
         "options": {
           "queryReplacement": "={{ [$json.dias_inactividad, $json.frontend_url] }}"
         }
       },
-      "name": "Cancelar casos inactivos",
+      "name": "Cerrar casos inactivos",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
@@ -152,7 +152,7 @@
           "appendAttribution": false
         }
       },
-      "name": "Notificar cancelación por inactividad",
+      "name": "Notificar cierre por inactividad",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
@@ -334,7 +334,7 @@
     },
     {
       "parameters": {
-        "jsCode": "return [{ json: { admin_email: 'milenahoyossss@gmail.com', frontend_url: 'http://localhost:3000' } }];\n"
+        "jsCode": "return [{ json: { admin_email: 'admin@ejemplo.com', frontend_url: 'http://localhost:3000' } }];\n"
       },
       "name": "Configuración del resumen",
       "type": "n8n-nodes-base.code",
@@ -417,7 +417,7 @@
             "index": 0
           },
           {
-            "node": "Cancelar casos inactivos",
+            "node": "Cerrar casos inactivos",
             "type": "main",
             "index": 0
           },
@@ -456,22 +456,11 @@
         ]
       ]
     },
-    "Cancelar casos inactivos": {
-      "main": [
-        [
-          {
-            "node": "¿Hubo cancelaciones?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "¿Hubo cancelaciones?": {
       "main": [
         [
           {
-            "node": "Notificar cancelación por inactividad",
+            "node": "Notificar cierre por inactividad",
             "type": "main",
             "index": 0
           }
@@ -527,6 +516,17 @@
         [
           {
             "node": "Enviar resumen diario a administración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cerrar casos inactivos": {
+      "main": [
+        [
+          {
+            "node": "¿Hubo cancelaciones?",
             "type": "main",
             "index": 0
           }

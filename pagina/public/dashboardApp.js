@@ -60,7 +60,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // ---------- monitoreo operativo: se actualiza solo cada minuto ----------
     document.getElementById("btn-mon-actualizar").addEventListener("click", cargarMonitoreo);
-    setInterval(() => { if (!document.hidden) cargarMonitoreo(); }, 60000);
+    const temporizadorMonitoreo = setInterval(() => { if (!document.hidden) cargarMonitoreo(); }, 60000);
+    // Observer: al cerrarse la sesión se detiene el monitoreo (no sigue consultando sin sesión)
+    Sesion.observar((evento) => {
+        if (evento.tipo === 'cierre_sesion') clearInterval(temporizadorMonitoreo);
+    });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) cargarMonitoreo(); });
 
     async function cargarMonitoreo() {
@@ -143,7 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ["Confirmación de solución", num(m.confirmacion_cliente_pct, "%"), "clientes que confirman que se resolvió"],
             ["Resolución en primera visita", num(m.resolucion_primera_visita_pct, "%"), `${num(m.visitas_realizadas)} visitas realizadas`],
             ["Esperando confirmación", num(m.pendientes_confirmacion), "encuesta del cliente pendiente"],
-            ["Cancelados", num(m.cancelados), "incluye cierres por inactividad"],
+            ["Cerrados por inactividad", num(m.cerrados_inactividad ?? m.cancelados), "el cliente dejó de responder"],
         ];
         document.getElementById("metricas").innerHTML = tarjetas.map(([titulo, valor, sub]) => `
             <div class="stat-box"><div>

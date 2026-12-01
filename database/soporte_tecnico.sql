@@ -872,16 +872,6 @@ COPY public.sesiones_usuario (id, usuario_id, token_hash, creado_en, expira_en, 
 --
 
 COPY public.tecnicos (id, usuario_id, nombre, correo, telefono, cuadrante, activo, creado_en, hora_inicio, hora_fin, dias_laborales) FROM stdin;
-1	10	Roberto Gómez	roberto.tecnico@empresa.com	3001111111	Norte	t	2026-10-24 17:18:55.679577-05	8	17	{1,2,3,4,5,6}
-2	11	Andrea Salazar	andrea.tecnico@empresa.com	3002222222	Sur	t	2026-10-24 17:18:55.679577-05	8	17	{1,2,3,4,5,6}
-3	12	Miguel Torres	miguel.tecnico@empresa.com	3003333333	Oriente	t	2026-10-24 17:18:55.679577-05	8	17	{1,2,3,4,5,6}
-4	13	Diana Castillo	diana.tecnico@empresa.com	3004444444	Occidente	t	2026-10-24 17:18:55.679577-05	8	17	{1,2,3,4,5,6}
-5	14	Jorge Vargas	jorge.tecnico@empresa.com	3005555555	Norte	t	2026-10-24 17:18:55.679577-05	8	17	{1,2,3,4,5,6}
-6	15	Laura Mendoza	laura.tecnico@empresa.com	3006666666	Sur	t	2026-10-24 17:18:55.679577-05	8	17	{1,2,3,4,5,6}
-7	16	Felipe Rojas	felipe.tecnico@empresa.com	3007777777	Oriente	t	2026-10-24 17:18:55.679577-05	8	17	{1,2,3,4,5,6}
-8	17	Camila Rincón	camila.tecnico@empresa.com	3008888888	Occidente	t	2026-10-24 17:18:55.679577-05	8	17	{1,2,3,4,5,6}
-9	18	Andrés Ruiz	andres.tecnico@empresa.com	3009999999	Norte	t	2026-10-24 17:18:55.679577-05	8	17	{1,2,3,4,5,6}
-10	19	Valentina Castro	valentina.tecnico@empresa.com	3000000000	Sur	t	2026-10-24 17:18:55.679577-05	8	17	{1,2,3,4,5,6}
 \.
 
 
@@ -906,20 +896,6 @@ COPY public.tokens_recuperacion (id, usuario_id, token_hash, creado_en, expira_e
 --
 
 COPY public.usuarios (id, nombre_completo, correo, identificacion, telefono, direccion, rol, password_hash, activo, creado_en, cuadrante, estado, actualizado_en) FROM stdin;
-6	Cliente Demo Uno	cliente1@ejemplo.com	1000000101	3000000101	Bogotá D.C.	cliente	\N	t	2026-10-23 11:53:42.261145-05	\N	disponible	2026-10-24 14:37:52.713067-05
-8	Cliente Demo Dos	cliente2@ejemplo.com	1000000102	3000000102	Bogotá D.C.	cliente	$2a$10$VCDc29r.sab/v7YSXukTG.KuWJ0g76hZK.IVqz3NVzxnG7Qv7nDde	t	2026-10-23 12:06:59.24902-05	\N	disponible	2026-10-24 17:08:14.720838-05
-10	Roberto Gómez	roberto.tecnico@empresa.com	1000000001	3001111111	\N	tecnico	$2a$10$pDcIdhB7n.W/owvVdOB82eHoHR4OfNNOwBr1YAzYFYk.av.BofBPO	t	2026-10-23 18:14:15.184281-05	Norte	disponible	2026-10-24 14:37:52.713067-05
-11	Andrea Salazar	andrea.tecnico@empresa.com	1000000002	3002222222	\N	tecnico	$2a$10$iO.O5hWXqWH3LfmGwQYxQev9FXo584LxZRt3ot1xuh8JAkQyg.01m	t	2026-10-23 18:14:15.184281-05	Norte	disponible	2026-10-24 14:37:52.713067-05
-12	Miguel Torres	miguel.tecnico@empresa.com	1000000003	3003333333	\N	tecnico	$2a$10$YXAmx6ZDtUxmxOTbTDAdQuJacS/rbrmomV7HwmpcnHdEVWitz7vH.	t	2026-10-23 18:14:15.184281-05	Sur	ocupado	2026-10-24 14:37:52.713067-05
-13	Diana Castillo	diana.tecnico@empresa.com	1000000004	3004444444	\N	tecnico	$2a$10$/Y08TISNYALSS3rO5Pb9MupSKidUY4Ln28NrDmBnb5pf8DmQnxigm	t	2026-10-23 18:14:15.184281-05	Sur	disponible	2026-10-24 14:37:52.713067-05
-14	Jorge Vargas	jorge.tecnico@empresa.com	1000000005	3005555555	\N	tecnico	$2a$10$40qcYyIJKEL1B/EXrmjlguj2BRrOai4VP2JrbfVDh0S7i69QlflSu	t	2026-10-23 18:14:15.184281-05	Sur	disponible	2026-10-24 14:37:52.713067-05
-15	Laura Mendoza	laura.tecnico@empresa.com	1000000006	3006666666	\N	tecnico	$2a$10$ju8F9WS9f33cJh9yL4Dw6Omi4fXdqvhjHL.vouuVJr5xApIEwXIW.	t	2026-10-23 18:14:15.184281-05	Oriente	disponible	2026-10-24 14:37:52.713067-05
-16	Felipe Rojas	felipe.tecnico@empresa.com	1000000007	3007777777	\N	tecnico	$2a$10$Z0HXkya7ga.glo.8oVzkXeAAiNBqhRonuY/vfOVhq7.mnB4t.zsia	t	2026-10-23 18:14:15.184281-05	Oriente	ocupado	2026-10-24 14:37:52.713067-05
-17	Camila Rincón	camila.tecnico@empresa.com	1000000008	3008888888	\N	tecnico	$2a$10$TLQ8RIT4jpag66ViI8lszeeo6r8MJf1j3tZgeHO5wIyegPhWwFpCa	t	2026-10-23 18:14:15.184281-05	Occidente	disponible	2026-10-24 14:37:52.713067-05
-18	Andrés Ruiz	andres.tecnico@empresa.com	1000000009	3009999999	\N	tecnico	$2a$10$9AfvaKXu5YxUA01Vk9fV4OfshIXM88fjrHhnw9zRecutQnhFkSyUa	t	2026-10-23 18:14:15.184281-05	Occidente	disponible	2026-10-24 14:37:52.713067-05
-19	Valentina Castro	valentina.tecnico@empresa.com	1000000010	3000000000	\N	tecnico	$2a$10$sXCAwwdJjcHAdUpHCaJ1t.xCHsHB2kpoY33M408KAryuhP2VetBDO	t	2026-10-23 18:14:15.184281-05	Occidente	ocupado	2026-10-24 14:37:52.713067-05
-23	Administrador Soporte	admin@ejemplo.com	1000000100	3000000100	\N	admin	$2a$10$VCDc29r.sab/v7YSXukTG.KuWJ0g76hZK.IVqz3NVzxnG7Qv7nDde	t	2026-10-24 17:24:13.70652-05	\N	disponible	2026-10-24 17:24:13.70652-05
-24	Cliente Demo Tres	cliente3@ejemplo.com	1000000103	3000000103	\N	cliente	$2a$10$VCDc29r.sab/v7YSXukTG.KuWJ0g76hZK.IVqz3NVzxnG7Qv7nDde	t	2026-10-24 17:50:33.340967-05	\N	disponible	2026-10-24 17:50:33.340967-05
 \.
 
 

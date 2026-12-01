@@ -6,7 +6,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "prueba-rendimiento": "node pruebas/rendimiento.js"
+    "prueba-rendimiento": "node pruebas/rendimiento.js",
+    "prueba-patrones": "node --test pruebas/patrones.test.js"
   },
   "engines": {
     "node": ">=18"

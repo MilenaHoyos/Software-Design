@@ -323,6 +323,141 @@
       },
       "onError": "continueRegularOutput",
       "id": "b7b2ab13-2e12-54e7-a37a-2fc7e6e758d2"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": true,
+        "filters": {
+          "q": "in:inbox is:unread subject:\"Ticket #\" -from:me -from:mailer-daemon -from:noreply -from:no-reply -category:promotions -category:social"
+        },
+        "options": {}
+      },
+      "name": "Gmail Trigger — respuestas a tickets",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        900
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RRhqAKrSTV5WDEoW",
+          "name": "Gmail account"
+        }
+      },
+      "id": "d95bbc9b-d627-4f91-a696-7a1044c01be9"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.id }}",
+        "simple": false,
+        "options": {}
+      },
+      "name": "Obtener respuesta completa",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        220,
+        900
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RRhqAKrSTV5WDEoW",
+          "name": "Gmail account"
+        }
+      },
+      "id": "5520a8cc-2e64-4fdb-92a2-4a3146d800dc"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Respuestas de clientes a nuestros correos (asunto con \"Ticket #N\"): no crean un ticket nuevo,\n// se guardan en el caso. Descarta rebotes y respuestas automáticas para no entrar en bucle.\nconst salida = [];\nfor (const item of $input.all()) {\n  const m = item.json;\n  const remitente = m.from?.value?.[0] ?? {};\n  const correo = String(remitente.address ?? '').trim().toLowerCase();\n  const asunto = String(m.subject ?? '').trim();\n  const num = asunto.match(/ticket\\s*#\\s*(\\d+)/i);\n  const auto = String(m.headers?.['auto-submitted'] ?? '').toLowerCase();\n  const automatica = (auto && !/(^|:\\s*)no\\s*$/.test(auto)) || /^(respuesta autom|automatic reply|auto(matic)?[- ]?reply|out of office|fuera de la oficina)/i.test(asunto);\n  if (!num || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(correo) || /^(mailer-daemon|postmaster|no-?reply)@/.test(correo) || automatica) {\n    salida.push({ json: { message_id: m.id, valido: false } });\n    continue;\n  }\n  let cuerpo = String(m.text || String(m.html ?? '').replace(/<[^>]*>/g, ' ') || m.snippet || '').replace(/\\r/g, '');\n  // quita el correo citado (\"El ... escribió:\", \"On ... wrote:\", líneas con \">\")\n  cuerpo = cuerpo.split(/\\n\\s*(El .{3,200}escribi[oó]:|On .{3,200}wrote:|-{2,}\\s*(Mensaje original|Original Message)|De:\\s.+@)/i)[0];\n  cuerpo = cuerpo.split('\\n').filter((l) => !l.trim().startsWith('>')).join('\\n').replace(/\\n{3,}/g, '\\n\\n').trim();\n  salida.push({ json: { message_id: m.id, valido: true, ticket_id: Number(num[1]), correo,\n    mensaje: ('[Respuesta por correo] ' + (cuerpo || asunto)).slice(0, 2000) } });\n}\nreturn salida;\n"
+      },
+      "name": "Leer respuesta del cliente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        900
+      ],
+      "id": "65f71490-1cf3-48fc-9514-af810f6872a4"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Solo si el correo del remitente es el del caso: el mensaje queda en el historial (lo ve el técnico)\nWITH t AS (\n  SELECT t.id, t.estado, t.nombre_completo, t.correo, t.fecha_visita, t.intentos_ia,\n         (SELECT te.nombre FROM public.tecnicos te WHERE te.id = t.tecnico_asignado_id) AS tecnico_nombre\n    FROM public.tickets_soporte t\n   WHERE t.id = $1 AND lower(t.correo) = lower($2) AND $4::boolean\n), h AS (\n  INSERT INTO public.historial_chat (ticket_id, emisor, mensaje, intento_actual, metadata)\n  SELECT id, 'usuario', $3, intentos_ia, jsonb_build_object('canal', 'email', 'respuesta_correo', true) FROM t\n)\nSELECT t.id AS ticket_id, t.estado, t.nombre_completo, t.correo, t.tecnico_nombre,\n       to_char(t.fecha_visita AT TIME ZONE 'America/Bogota', 'DD/MM/YYYY HH12:MI AM') AS fecha_local\n  FROM t;",
+        "options": {
+          "queryReplacement": "={{ [$json.ticket_id || 0, $json.correo || '', $json.mensaje || '', !!$json.valido] }}"
+        }
+      },
+      "name": "Guardar respuesta en el caso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        660,
+        860
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "9Gs2DA8EZ8914KDZ",
+          "name": "Postgres account"
+        }
+      },
+      "id": "f7e9a789-2bb6-4dd5-b09b-80e0d6e7f7d9"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.correo }}",
+        "subject": "=Recibimos tu mensaje — Ticket #{{ $json.ticket_id }}",
+        "emailType": "html",
+        "message": "=<div style=\"font-family:Arial,sans-serif;font-size:14px;color:#172b4d\">Hola {{ $json.nombre_completo }},<br><br>{{ $json.estado === 'Agendado' ? 'Recibimos tu mensaje sobre la visita del <b>' + $json.fecha_local + '</b>' + ($json.tecnico_nombre ? ' con ' + $json.tecnico_nombre : '') + '.<br><br>Para cambiar la fecha, abre el chat de tu caso y escribe <b>«quiero cambiar la cita»</b>: te mostraremos los horarios libres de tu técnico y la cambias en un clic.' : (['Cerrado', 'Resuelto IA', 'Cancelado'].includes($json.estado) ? 'Este caso ya está finalizado. Si tienes un problema nuevo, inicia una consulta en la plataforma.' : 'Dejamos tu mensaje en el caso para el equipo técnico. Puedes seguir el caso y escribir en el chat.') }}<br><br><a href=\"http://localhost:3000/chatVen.html?ticket={{ $json.ticket_id }}\" style=\"display:inline-block;background:#1f5fae;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none\">Abrir el chat del ticket #{{ $json.ticket_id }}</a><br><br>Equipo de Soporte Técnico</div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Responder al cliente con el enlace",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        860
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RRhqAKrSTV5WDEoW",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "37363c61-7dd2-4ca0-85a3-3c3c5277f394"
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $json.message_id }}"
+      },
+      "name": "Marcar respuesta como leída",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        660,
+        1060
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RRhqAKrSTV5WDEoW",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "38fe9f66-ed02-486b-9b6f-d2b62bd601ed"
     }
   ],
   "connections": {
@@ -453,6 +588,55 @@
           },
           {
             "node": "Marcar correo original como leído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger — respuestas a tickets": {
+      "main": [
+        [
+          {
+            "node": "Obtener respuesta completa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener respuesta completa": {
+      "main": [
+        [
+          {
+            "node": "Leer respuesta del cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer respuesta del cliente": {
+      "main": [
+        [
+          {
+            "node": "Guardar respuesta en el caso",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Marcar respuesta como leída",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar respuesta en el caso": {
+      "main": [
+        [
+          {
+            "node": "Responder al cliente con el enlace",
             "type": "main",
             "index": 0
           }

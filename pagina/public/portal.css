@@ -646,7 +646,7 @@ h1, h2, h3, h4,
     visibility: hidden;
 }
 
-.dashboard-card[href*="VenSolicitud.html"] .card-icon-wrapper::before,
+.dashboard-card[href*="chatVen.html"] .card-icon-wrapper::before,
 .dashboard-card[href*="misTickets.html"] .card-icon-wrapper::before,
 .dashboard-card[title="Próximamente"] .card-icon-wrapper::before {
     width: 28px;
@@ -657,7 +657,7 @@ h1, h2, h3, h4,
     content: "";
 }
 
-.dashboard-card[href*="VenSolicitud.html"] .card-icon-wrapper::before {
+.dashboard-card[href*="chatVen.html"] .card-icon-wrapper::before {
     background-image: url("img/iconos/soporte-lineal.svg");
 }
 
@@ -983,9 +983,12 @@ textarea.campo,
 }
 
 .chat-ticket-info .enlace-tecnico {
+    display: inline-flex;
+    align-items: center;
     min-height: 40px;
     color: var(--color-primario-oscuro);
     font-weight: 700;
+    text-decoration: none;
 }
 
 .message-bubble {
@@ -1744,3 +1747,14 @@ textarea.campo,
         font-size: 11px;
     }
 }
+
+/* Reagendamiento: horarios que ofrece la IA en el chat */
+.opciones-horario { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.opcion-horario {
+    min-height: 40px; padding: 8px 14px; border: 1px solid var(--accent-color, #1f5fae); border-radius: 999px;
+    background: #fff; color: var(--accent-color, #1f5fae); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.opcion-horario:hover:not(:disabled) { background: #eef4fc; }
+.opcion-horario:disabled { opacity: .55; cursor: default; }
+.opcion-horario.elegida { opacity: 1; background: var(--accent-color, #1f5fae); color: #fff; }
+@media (max-width: 560px) { .opcion-horario { width: 100%; text-align: left; } }

@@ -24,21 +24,76 @@ function borrarLocal(clave) {
     try { localStorage.removeItem(clave); } catch (e) { /* sin almacenamiento */ }
 }
 
-const Sesion = {
-    token() {
-        return leerLocal('session_token');
-    },
-    usuario() {
-        try { return JSON.parse(leerLocal('user')); } catch (e) { return null; }
-    },
-    guardar(token, usuario) {
-        escribirLocal('session_token', token);
-        escribirLocal('user', JSON.stringify(usuario));
-    },
-    cerrar() {
-        ['session_token', 'user', 'ticket_id'].forEach(borrarLocal);
-    },
-};
+// ==========================================
+// Patrón Observer: sujeto que avisa los cambios de sesión
+// (analogía de clase: el grupo del salón avisa a todos los suscritos)
+// ==========================================
+const ObservadoresSesion = (() => {
+    const suscriptores = new Set(); // Set evita suscribir dos veces la misma función
+
+    return Object.freeze({
+        suscribir(callback) {
+            if (typeof callback !== 'function') {
+                throw new TypeError('El observador debe ser una función.');
+            }
+            suscriptores.add(callback);
+            return () => suscriptores.delete(callback); // cancela la suscripción
+        },
+        notificar(evento) {
+            suscriptores.forEach((callback) => {
+                try {
+                    callback(evento);
+                } catch (error) {
+                    // Un observador con error no impide avisar a los demás
+                    console.error('Error en observador de sesión:', error);
+                }
+            });
+        },
+    });
+})();
+
+// ==========================================
+// Patrón Singleton: una sola instancia compartida de la sesión
+// (analogía de clase: un solo árbitro para todo el partido)
+// ==========================================
+const Sesion = (() => {
+    const instancia = {
+        token() {
+            return leerLocal('session_token');
+        },
+        usuario() {
+            try { return JSON.parse(leerLocal('user')); } catch (e) { return null; }
+        },
+        guardar(token, usuario) {
+            escribirLocal('session_token', token);
+            escribirLocal('user', JSON.stringify(usuario));
+            ObservadoresSesion.notificar({ tipo: 'inicio_sesion', usuario });
+        },
+        cerrar(motivo = 'manual') {
+            // Si ya no había sesión no se avisa otra vez (evita redirecciones repetidas
+            // cuando varias peticiones fallan al mismo tiempo)
+            if (!instancia.token() && !instancia.usuario()) return;
+            const usuarioAnterior = instancia.usuario();
+            ['session_token', 'user', 'ticket_id'].forEach(borrarLocal);
+            ObservadoresSesion.notificar({ tipo: 'cierre_sesion', motivo, usuario: usuarioAnterior });
+        },
+        observar(callback) {
+            return ObservadoresSesion.suscribir(callback);
+        },
+    };
+    // Congelada: ningún otro archivo puede reemplazar ni agregar métodos
+    return Object.freeze(instancia);
+})();
+
+// Observador real: cuando la sesión se cierra, se lleva al usuario al login.
+// Así la redirección ya no se repite en cada lugar que cierra la sesión.
+Sesion.observar((evento) => {
+    if (evento.tipo !== 'cierre_sesion') return;
+    const destino = evento.motivo === 'expirada'
+        ? `loginVentana.html?expirada=1&volver=${encodeURIComponent(paginaActual())}`
+        : 'loginVentana.html';
+    window.location.href = destino;
+});
 
 // ==========================================
 // Llamadas al servidor (server.js las reenvía a n8n)
@@ -62,8 +117,7 @@ async function llamarApi(servicio, datos = {}) {
     }
 
     if (resultado.status === 'unauthorized' && token) {
-        Sesion.cerrar();
-        window.location.href = `loginVentana.html?expirada=1&volver=${encodeURIComponent(paginaActual())}`;
+        Sesion.cerrar('expirada'); // el observador hace la redirección
     }
     return resultado;
 }
@@ -128,8 +182,7 @@ function requerirSesion(rolesPermitidos) {
 
 async function cerrarSesion() {
     await llamarApi('portal', { accion: 'logout' });
-    Sesion.cerrar();
-    window.location.href = 'loginVentana.html';
+    Sesion.cerrar(); // el observador hace la redirección
 }
 
 // ==========================================
@@ -353,5 +406,7 @@ function mostrarAviso(elemento, mensaje, tipo = 'error') {
     if (!elemento) { alert(mensaje); return; }
     elemento.textContent = mensaje;
     elemento.className = `aviso aviso-${tipo}`;
+    // Accesibilidad: los lectores de pantalla anuncian el aviso
+    elemento.setAttribute('role', tipo === 'error' ? 'alert' : 'status');
     elemento.hidden = !mensaje;
 }

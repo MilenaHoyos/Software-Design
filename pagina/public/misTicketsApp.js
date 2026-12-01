@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
         const tickets = resultado.tickets || [];
         if (!tickets.length) {
-            tabla.innerHTML = `<tr><td colspan="5" class="vacio">Aún no tienes solicitudes. <a href="VenSolicitud.html">Crea la primera</a>.</td></tr>`;
+            tabla.innerHTML = `<tr><td colspan="5" class="vacio">Aún no tienes solicitudes. <a href="chatVen.html?nuevo=1">Inicia una consulta con el asistente</a>.</td></tr>`;
             return;
         }
         const pendientes = tickets.filter((t) => t.encuesta_pendiente).length;
@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
         const t = r.data;
-        const enChat = ["Pendiente", "En diagnóstico", "Escalamiento pendiente"].includes(t.estado);
+        const enChat = ["Pendiente", "En diagnóstico", "Escalamiento pendiente", "Escalado nivel 2", "Pendiente de asignación", "Agendado", "En atención"].includes(t.estado);
         const res = t.ultimo_resultado;
         const encuestas = t.encuestas || [];
         contenido.innerHTML = `
